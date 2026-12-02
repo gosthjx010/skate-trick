@@ -1,0 +1,9 @@
+{
+  "name": "Skate Trick",
+  "short_name": "Skate Trick",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5e51b",
+  "theme_color": "#f5e51b",
+  "description": "Generador aleatorio de trucos de skate"
+}

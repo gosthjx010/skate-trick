@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5e51b">
+  <meta name="description" content="Generador de trucos de skate">
+  <link rel="manifest" href="manifest.json">
+  <title>Skate Trick</title>
+  <style>
+    :root { --yellow:#f5e51b; --ink:#151515; --paper:#fffef0; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; background:var(--yellow); color:var(--ink);
+      font-family:Arial, Helvetica, sans-serif; display:flex; justify-content:center;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+    }
+    main { width:min(100%,520px); display:flex; flex-direction:column; min-height:calc(100vh - 36px); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { font-weight:1000; letter-spacing:-1.5px; font-size:22px; text-transform:uppercase; }
+    .tag { border:2px solid var(--ink); border-radius:999px; padding:7px 11px; font-size:11px; font-weight:900; }
+    .hero { flex:1; display:flex; flex-direction:column; justify-content:center; text-align:center; padding:32px 0; }
+    .eyebrow { font-size:12px; letter-spacing:3px; font-weight:900; text-transform:uppercase; }
+    #trick { font-size:clamp(42px, 12vw, 76px); line-height:.92; letter-spacing:-4px; font-weight:1000; text-transform:uppercase; overflow-wrap:anywhere; margin:20px 0 14px; }
+    #detail { font-size:14px; font-weight:700; min-height:20px; }
+    .controls { display:grid; gap:12px; }
+    label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:1.5px; font-weight:900; margin:0 0 7px; }
+    select, button { width:100%; border:2px solid var(--ink); border-radius:14px; padding:16px; font-size:15px; font-weight:900; color:var(--ink); background:var(--paper); }
+    button { background:var(--ink); color:var(--yellow); cursor:pointer; min-height:58px; font-size:17px; text-transform:uppercase; letter-spacing:.5px; }
+    button:active { transform:scale(.985); }
+    .secondary { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .secondary button { background:transparent; color:var(--ink); min-height:48px; font-size:12px; padding:12px; }
+    footer { text-align:center; font-size:10px; font-weight:800; letter-spacing:1.4px; padding-top:22px; opacity:.75; }
+    .pop { animation:pop .22s ease-out; }
+    @keyframes pop { from { transform:scale(.94); opacity:.35 } to { transform:scale(1); opacity:1 } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">SKATE / TRICK</div>
+    <div class="tag">ANDROID EDITION</div>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div class="eyebrow">Tu siguiente truco es</div>
+    <div id="trick">KICKFLIP</div>
+    <div id="detail">Un clásico para empezar.</div>
+  </section>
+
+  <section class="controls">
+    <div>
+      <label for="level">Nivel</label>
+      <select id="level">
+        <option value="todos">Todos los niveles</option>
+        <option value="facil">Principiante</option>
+        <option value="medio">Intermedio</option>
+        <option value="dificil">Avanzado</option>
+      </select>
+    </div>
+    <button id="generate">GENERAR TRUCO ↻</button>
+    <div class="secondary">
+      <button id="again">OTRO TRUCO</button>
+      <button id="copy">COPIAR NOMBRE</button>
+    </div>
+  </section>
+  <footer>HECHO PARA RODAR · SKATE TRICK</footer>
+</main>
+<script>
+const tricks = [
+  {name:"Ollie", level:"facil", detail:"Salto básico sin agarrar la tabla."},
+  {name:"Shuvit", level:"facil", detail:"La tabla gira 180° bajo tus pies."},
+  {name:"Pop Shuvit", level:"facil", detail:"Shuvit con pop."},
+  {name:"Kickflip", level:"facil", detail:"La tabla hace un giro hacia el lado del talón."},
+  {name:"Heelflip", level:"facil", detail:"La tabla gira hacia el lado de la punta del pie."},
+  {name:"Fakie Ollie", level:"facil", detail:"Ollie rodando en fakie."},
+  {name:"Frontside 180", level:"medio", detail:"Giro de 180° hacia el frente."},
+  {name:"Backside 180", level:"medio", detail:"Giro de 180° hacia atrás."},
+  {name:"Varial Kickflip", level:"medio", detail:"Combina un kickflip con un shuvit."},
+  {name:"Varial Heelflip", level:"medio", detail:"Combina un heelflip con un shuvit."},
+  {name:"Nollie", level:"medio", detail:"Ollie usando la parte delantera de la tabla."},
+  {name:"Fakie Kickflip", level:"medio", detail:"Kickflip rodando en fakie."},
+  {name:"Tre Flip", level:"dificil", detail:"360 flip: giro de tabla y kickflip."},
+  {name:"Laser Flip", level:"dificil", detail:"Variante avanzada con heelflip y giro de 360°."},
+  {name:"Hardflip", level:"dificil", detail:"Combina kickflip y movimiento frontside."},
+  {name:"Inward Heelflip", level:"dificil", detail:"Heelflip combinado con giro inward."},
+  {name:"Impossible", level:"dificil", detail:"La tabla envuelve el pie en una rotación."},
+  {name:"Nollie Tre Flip", level:"dificil", detail:"Tre flip iniciado desde nollie."}
+];
+const title = document.querySelector("#trick");
+const detail = document.querySelector("#detail");
+const level = document.querySelector("#level");
+let previous = "";
+function generate() {
+  const pool = tricks.filter(t => level.value === "todos" || t.level === level.value);
+  let options = pool.filter(t => t.name !== previous);
+  if (!options.length) options = pool;
+  const chosen = options[Math.floor(Math.random() * options.length)];
+  previous = chosen.name;
+  title.classList.remove("pop"); void title.offsetWidth; title.classList.add("pop");
+  title.textContent = chosen.name;
+  detail.textContent = chosen.detail;
+}
+document.querySelector("#generate").addEventListener("click", generate);
+document.querySelector("#again").addEventListener("click", generate);
+document.querySelector("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(title.textContent); detail.textContent = "Nombre copiado."; }
+  catch { detail.textContent = "No se pudo copiar en este navegador."; }
+});
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+</script>
+</body>
+</html>
